@@ -1,8 +1,7 @@
 // Reacciones de la página entera al llegar a un párrafo. El texto queda igual; cambian la luz, el pulso y el sonido alrededor.
-import{ruido,tono,lim,letras}from'./base.js';
+import{ruido,tono,lim,letras,oir}from'./base.js';
 const B=document.body,Fin=document.getElementById('texto'),quieto=matchMedia('(prefers-reduced-motion: reduce)').matches,Z=[...document.querySelectorAll('[data-efecto]')].map(p=>({p,f:p.dataset.efecto,h:document.getElementById(p.dataset.hasta),v:0}));
-let tocado=false;addEventListener('pointerdown',()=>tocado=true,{once:true});addEventListener('keydown',()=>tocado=true,{once:true});
-const suena=f=>{if(tocado)f()},velo=(c,...x)=>{const d=document.createElement('div');d.className='velo '+c;d.setAttribute('aria-hidden','true');for(const[k,v]of x)d.style.setProperty(k,v);B.append(d);return d};
+const suena=f=>{if(oir.on)f()},velo=(c,...x)=>{const d=document.createElement('div');d.className='velo '+c;d.setAttribute('aria-hidden','true');for(const[k,v]of x)d.style.setProperty(k,v);B.append(d);return d};
 const una={
   ied(){B.classList.add('ied');suena(()=>{ruido(1.6,.8,{lp:900,a:50});tono(70,1.2,.8,{a:24});tono(3900,5,.018,{en:.6,sube:.5})});velo('polvo');setTimeout(()=>B.classList.remove('ied'),900)},
   estatica(z){z.p.classList.add('estatica');suena(()=>{ruido(.9,.09,{hp:900,lp:5200});ruido(.5,.06,{hp:900,en:1.1})})},

@@ -4,6 +4,7 @@ const M=[...document.querySelectorAll('[data-son],[data-calla]')],barra=document
 let ahora=null,sigue=false,k=-1,desde=0,rampa=0;
 const suena=p=>!S.parado&&ahora?.dataset.son===p.dataset.son;
 function pinta(){
+  document.dispatchEvent(new CustomEvent('ocupa',{detail:['musica',ahora&&!S.parado?0:1]})); // mientras suena una canción, el ambiente se aparta
   for(const p of M){const b=p.querySelector('button');if(b){const s=!!suena(p);p.classList.toggle('sonando',s);b.setAttribute('aria-label',(s?'Pausar ':'Escuchar ')+p.dataset.titulo)}}
   barra.hidden=!ahora;barra.classList.toggle('sonando',!!ahora&&!S.parado);if(ahora){barra.lastChild.textContent=ahora.dataset.titulo;barra.setAttribute('aria-label',(S.parado?'Seguir con ':'Pausar ')+ahora.dataset.titulo)}
 }

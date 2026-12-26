@@ -2,6 +2,8 @@
 // Una pieza no puede escribir por su cuenta: letra() y texto() solo aceptan las palabras que vienen de la novela (d.t) o una cifra.
 const reducido=matchMedia('(prefers-reduced-motion: reduce)');
 let CX,sal;
+// oir.on: la lectura con sonido está encendida (ambiente.js). ocupa(quién, nivel): alguien necesita el oído y el ambiente se aparta; con nivel 1 lo devuelve.
+export const oir={on:false},salida=()=>sal,ocupa=(q,n)=>document.dispatchEvent(new CustomEvent('ocupa',{detail:[q,n]}));
 export function audio(){if(!CX){CX=new AudioContext();sal=CX.createDynamicsCompressor();sal.connect(CX.destination)}if(CX.state==='suspended')CX.resume();return CX}
 const CIFRA=/^[\d\s:.,%+−\-/×♔♕♖♗♘♙♚♛♜♝♞♟]*$/;
 export const lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mez=(a,b,t)=>a+(b-a)*t,sua=t=>(t=lim(t),t*t*(3-2*t));
@@ -21,8 +23,11 @@ export class Pieza{
   vive(f){
     this.f=f;let ant=0;
     const paso=ms=>{if(!this.viva)return;requestAnimationFrame(paso);if(ms-ant<23)return;const dt=Math.min(.06,(ms-ant)/1000);ant=ms;this.t+=dt;f(dt,this.t)};
-    new IntersectionObserver(([e])=>{const v=e.isIntersecting;if(v===this.viva)return;this.viva=v;if(!v){this.sale?.();return}this.entra?.();if(this.quieto){this.t=60;f(0,60)}else{ant=performance.now();requestAnimationFrame(paso)}},{rootMargin:'40px'}).observe(this.el);
+    new IntersectionObserver(([e])=>{const v=e.isIntersecting;if(v===this.viva)return;this.viva=v;if(!v){this.sale?.();if(this.sola)this.calla();return}this.entra?.();this.acompana();if(this.quieto){this.t=60;f(0,60)}else{ant=performance.now();requestAnimationFrame(paso)}},{rootMargin:'40px'}).observe(this.el);
+    document.addEventListener('oir',()=>{if(oir.on)this.acompana();else if(this.sola)this.calla()});
     if(this.quieto&&this.pasos.length)addEventListener('scroll',()=>this.pide(),{passive:true});document.fonts?.ready.then(()=>this.pide())}
+  // con la lectura en sonido, la pieza suena sola mientras está a la vista; si alguien la calla, se queda callada
+  acompana(){if(oir.on&&this.viva&&this.suena&&!this.son&&!this.callada)this.suena(true)}
   pide(){if(this.quieto&&this.viva)this.f?.(0,60)}
   // en qué párrafo va la lectura: índice del paso y cuánto falta para el siguiente
   paso(){
@@ -37,7 +42,7 @@ export class Pieza{
     const fin=e=>{if(e.pointerId!==id)return;id=null;const[x,y]=this.punto(e);sube?.(x,y,e);this.pide()};c.addEventListener('pointerup',fin);c.addEventListener('pointercancel',fin);
     c.tabIndex=0;c.setAttribute('role','button');c.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopPropagation();this.usada();(tecla||(()=>{baja?.(this.w/2,this.h/2,e);sube?.(this.w/2,this.h/2,e)}))();this.pide()})}
   // botón de sonido en la esquina: nada suena hasta que alguien lo toca
-  altavoz(al){const b=document.createElement('button');b.className='altavoz';const p=()=>{b.classList.toggle('si',this.son);b.setAttribute('aria-label',this.son?'Silenciar':'Escuchar')};b.onclick=()=>{this.son=!this.son;this.usada();if(this.son)audio();p();al?.(this.son)};p();this.el.append(b);this.calla=()=>{if(this.son){this.son=false;p();al?.(false)}};this.suena=()=>{if(!this.son)b.click()};return b}
+  altavoz(al){const b=document.createElement('button');b.className='altavoz';const p=()=>{b.classList.toggle('si',this.son);b.setAttribute('aria-label',this.son?'Silenciar':'Escuchar')};const pon=(v,sola)=>{this.son=v;this.sola=v&&sola;if(v)audio();p();al?.(v,sola)};b.onclick=()=>{this.usada();this.callada=this.son;pon(!this.son,false)};p();this.el.append(b);this.calla=()=>{if(this.son)pon(false,false)};this.suena=sola=>{if(!this.son)pon(true,!!sola)};return b}
   dice(x){if(typeof x==='number')return this.T[x]??'';if(!CIFRA.test(x))throw Error('Esta palabra no viene de la novela: '+x);return x}
   letra(x,px,py,{tam=12,peso=400,c='#fff',al='left',fam=MONO,base='middle',max,esp=0,corta}={}){const g=this.g;let s=this.dice(x);if(corta!=null)s=s.slice(0,corta);g.font=`${peso} ${tam}px ${fam}`;g.fillStyle=c;g.textAlign=al;g.textBaseline=base;g.letterSpacing=esp+'px';if(max){const w=g.measureText(s).width;if(w>max){g.font=`${peso} ${tam*max/w}px ${fam}`}}g.fillText(s,px,py);return g.measureText(s).width}
   // reparte un texto en líneas y devuelve cuántas usó

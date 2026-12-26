@@ -1,6 +1,6 @@
 // El televisor: queda arriba mientras se lee el noticiero y su plano cambia con el párrafo. Con sonido, avanza solo.
 // d.pasos: [id, plano(s), {voz, tick, sub, aviso, mudo, corta, s}]
-import{ruido,audio}from'./base.js';
+import{ruido,audio,ocupa}from'./base.js';
 export default function(P){
   const el=P.el,mk=(t,c,p=marco)=>{const e=document.createElement(t);e.className=c;p.append(e);return e},marco=document.createElement('div');marco.className='marco';el.append(marco);
   marco.setAttribute('role','img');marco.setAttribute('aria-label',el.dataset.alt);
@@ -18,8 +18,8 @@ export default function(P){
     voz.pause();if(P.son&&o.voz&&!(o.mudo??P.d.mudo)){voz.src=`../cine/voz/${P.d.esc}_${o.voz}.mp3`;voz.play().catch(()=>{})}
     P.pasos.forEach((q,i)=>q.e.classList.toggle('alaire',auto&&i===j))}
   function sigue(){if(!auto)return;if(k+1>=P.pasos.length){auto=false;P.calla();return}const e=P.pasos[k+1].e,r=e.getBoundingClientRect();scrollBy({top:r.top-innerHeight*.56,behavior:'smooth'})}
-  voz.onended=()=>{listo=performance.now()+700};
-  if(!P.d.mudo)marco.append(P.altavoz(s=>{auto=s;if(s)cambia(k);else{voz.pause();P.pasos.forEach(q=>q.e.classList.remove("alaire"))}}));
+  voz.onplay=()=>ocupa('tele',.25);voz.onpause=()=>ocupa('tele',1);voz.onended=()=>{ocupa('tele',1);listo=performance.now()+700};
+  if(!P.d.mudo)marco.append(P.altavoz((s,sola)=>{auto=s&&!sola;if(s)cambia(k<0?P.paso():k);else{voz.pause();P.pasos.forEach(q=>q.e.classList.remove("alaire"))}}));
   P.sale=()=>{V.forEach(v=>v.pause());voz.pause();P.calla?.()};P.entra=()=>{k=-1};
   P.vive(dt=>{
     const j=P.paso(),ms=performance.now();if(j!==k)cambia(j);const o=P.pasos[k].v[1]||{};

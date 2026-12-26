@@ -37,7 +37,7 @@
 .velo.z-silencio{background:#0000}.z-silencio article>*:not(.sola){opacity:.12;transition:opacity 1.2s}article>*{transition:opacity 1.2s}
 .velo.z-blanco{display:none}body{transition:background 2.6s,color 2.6s}body.z-blanco{--f:#fff;--c:#17191b;--t:#000;--g:#5d6468;background:#fff}
 .velo.polvo{opacity:1;background:#c8a878;animation:polvo 1.5s ease-out forwards}@keyframes polvo{0%{background:#fff}8%{background:#e8c89a}100%{opacity:0}}
-.ied main{animation:ied .85s linear}@keyframes ied{8%{transform:translate(-9px,6px)}20%{transform:translate(8px,-7px)}34%{transform:translate(-6px,-4px)}52%{transform:translate(4px,4px)}72%{transform:translate(-2px,1px)}}
+.ied{overflow-x:clip}.ied main{animation:ied .85s linear}@keyframes ied{8%{transform:translate(-9px,6px)}20%{transform:translate(8px,-7px)}34%{transform:translate(-6px,-4px)}52%{transform:translate(4px,4px)}72%{transform:translate(-2px,1px)}}
 .estatica{animation:estatica 1.3s steps(9)}@keyframes estatica{0%{opacity:0;filter:blur(3px);transform:translateX(-7px)}22%{opacity:.7;transform:translateX(5px)}31%{opacity:.1}47%{opacity:.9;filter:blur(1px);transform:translateX(-3px)}58%{opacity:.25}100%{opacity:1}}
 .dentro{animation:dentro 3.4s ease-out}@keyframes dentro{0%{opacity:0;filter:blur(7px);letter-spacing:.35em}60%{filter:none}100%{letter-spacing:0}}
 @media(prefers-reduced-motion:reduce){.velo,.estatica,.dentro,.ied main,.z-rojo .velo.z-rojo{animation:none!important;transition:none}.velo.polvo{display:none}}

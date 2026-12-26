@@ -5,7 +5,7 @@ let ahora=null,sigue=false,k=-1,desde=0,rampa=0;
 const suena=p=>!S.parado&&ahora?.dataset.son===p.dataset.son;
 function pinta(){
   for(const p of M){const b=p.querySelector('button');if(b){const s=!!suena(p);p.classList.toggle('sonando',s);b.setAttribute('aria-label',(s?'Pausar ':'Escuchar ')+p.dataset.titulo)}}
-  barra.hidden=!ahora;if(ahora){barra.classList.toggle('sonando',!S.parado);barra.lastChild.textContent=ahora.dataset.titulo;barra.setAttribute('aria-label',(S.parado?'Seguir con ':'Pausar ')+ahora.dataset.titulo)}
+  barra.hidden=!ahora;barra.classList.toggle('sonando',!!ahora&&!S.parado);if(ahora){barra.lastChild.textContent=ahora.dataset.titulo;barra.setAttribute('aria-label',(S.parado?'Seguir con ':'Pausar ')+ahora.dataset.titulo)}
 }
 function baja(seg,luego){clearInterval(rampa);const v=S.volumen,t=performance.now();rampa=setInterval(()=>{const q=seg?Math.min(1,(performance.now()-t)/1000/seg):1;S.volumen=v*(1-q);if(q===1){clearInterval(rampa);luego()}},30)}
 function calla(){clearInterval(rampa);ahora=null;S.corta();pinta()}
